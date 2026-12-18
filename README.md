@@ -27,7 +27,7 @@
 1. Клонируйте репозиторий на локальный компьютер:
    ```bash
    git clone https://github.com
-   cd Practical-Assignment-4
+   cd Practical-Assigment-6
    ```
 
 2. Запустите программу:
