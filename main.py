@@ -1,8 +1,36 @@
 import numpy as np
 
+DEFAULT_ROWS = 3
+DEFAULT_COLS = 3
+RANDOM_MIN = 0
+RANDOM_MAX = 100
+REPLACE_THRESHOLD = 10
+REPLACE_VALUE = 42
+
+
+def read_int(prompt: str, min_value: int | None = None) -> int:
+    while True:
+        try:
+            value = int(input(prompt))
+            if min_value is not None and value < min_value:
+                print(f"Значение должно быть не меньше {min_value}")
+                continue
+            return value
+        except ValueError:
+            print("Ошибка: введите целое число")
+
+
+def read_choice(prompt: str, valid_choices: set[str]) -> str:
+    while True:
+        choice = input(prompt).strip().lower()
+        if choice in valid_choices:
+            return choice
+        print(f"Неверный ввод. Допустимые варианты: {', '.join(sorted(valid_choices))}")
+
+
 def input_size():
-    rows = int(input("Введите количество строк: "))
-    cols = int(input("Введите количество столбцов: "))
+    rows = read_int("Введите количество строк: ", min_value=1)
+    cols = read_int("Введите количество столбцов: ", min_value=1)
     return rows, cols
 
 def create_array(rows, cols):
@@ -11,22 +39,20 @@ def create_array(rows, cols):
         print("1) Вручную")
         print("2) Автоматически (случайные числа от 0 до 100)")
         print("3) Назад")
-        choice = input("Выберите вариант: ")
+        choice = read_choice("Выберите вариант: ", {"1", "2", "3"})
         if choice == "1":
             arr = np.zeros((rows, cols), dtype=int)
             for i in range(rows):
                 for j in range(cols):
-                    arr[i, j] = int(input(f"Введите элемент [{i}][{j}]: "))
+                    arr[i, j] = read_int(f"Введите элемент [{i}][{j}]: ")
             print("Массив успешно создан")
             return arr
         elif choice == "2":
-            arr = np.random.randint(0, 101, size=(rows, cols))
+            arr = np.random.randint(RANDOM_MIN, RANDOM_MAX + 1, size=(rows, cols))
             print("Массив успешно сгенерирован")
             return arr
         elif choice == "3":
             return None
-        else:
-            print("Неверный ввод")
 
 def view_array(arr):
     if arr is None:
@@ -37,8 +63,8 @@ def view_array(arr):
 
 def func_1(arr):
     res = arr.copy()
-    res[res < 10] = 42
-    print("\nРезультат (элементы < 10 заменены на 42):")
+    res[res < REPLACE_THRESHOLD] = REPLACE_VALUE
+    print(f"\nРезультат (элементы < {REPLACE_THRESHOLD} заменены на {REPLACE_VALUE}):")
     print(res)
 
 def func_3(arr):
@@ -75,7 +101,7 @@ def functions_menu(arr):
         print("г) Напечатать главную и побочную диагонали (Функция 7)")
         print("д) Найти столбец с наибольшей суммой элементов (Функция 21)")
         print("е) Назад")
-        choice = input("Выберите пункт: ").lower()
+        choice = read_choice("Выберите пункт меню: ", {"а", "б", "в", "г", "д", "е"})
         if choice == "а": func_1(arr)
         elif choice == "б": func_3(arr)
         elif choice == "в": func_6(arr)
@@ -94,7 +120,7 @@ def main():
         print("3. Просмотр созданного массива")
         print("4. Выполнение функций")
         print("5. Выход")
-        choice = input("Выберите пункт меню: ")
+        choice = read_choice("Выберите пункт меню: ", {"1", "2", "3", "4", "5"})
         if choice == "1":
             rows, cols = input_size()
             arr = None
