@@ -1,4 +1,6 @@
 import numpy as np
+from dataclasses import dataclass
+from typing import Optional
 
 DEFAULT_ROWS = 3
 DEFAULT_COLS = 3
@@ -6,6 +8,13 @@ RANDOM_MIN = 0
 RANDOM_MAX = 100
 REPLACE_THRESHOLD = 10
 REPLACE_VALUE = 42
+
+
+@dataclass
+class AppState:
+    rows: int = DEFAULT_ROWS
+    cols: int = DEFAULT_COLS
+    array: Optional[np.ndarray] = None
 
 
 def read_int(prompt: str, min_value: int | None = None) -> int:
@@ -28,12 +37,27 @@ def read_choice(prompt: str, valid_choices: set[str]) -> str:
         print(f"Неверный ввод. Допустимые варианты: {', '.join(sorted(valid_choices))}")
 
 
-def input_size():
+def read_size() -> tuple[int, int]:
     rows = read_int("Введите количество строк: ", min_value=1)
     cols = read_int("Введите количество столбцов: ", min_value=1)
     return rows, cols
 
-def create_array(rows, cols):
+def create_manual_array(rows: int, cols: int) -> np.ndarray:
+    arr = np.zeros((rows, cols), dtype=int)
+    for i in range(rows):
+        for j in range(cols):
+            arr[i, j] = read_int(f"Введите элемент [{i}][{j}]: ")
+    print("Массив успешно создан")
+    return arr
+
+
+def create_random_array(rows: int, cols: int) -> np.ndarray:
+    arr = np.random.randint(RANDOM_MIN, RANDOM_MAX + 1, size=(rows, cols))
+    print("Массив успешно сгенерирован")
+    return arr
+
+
+def create_array_menu(rows: int, cols: int) -> Optional[np.ndarray]:
     while True:
         print("\nСоздание массива")
         print("1) Вручную")
@@ -41,18 +65,10 @@ def create_array(rows, cols):
         print("3) Назад")
         choice = read_choice("Выберите вариант: ", {"1", "2", "3"})
         if choice == "1":
-            arr = np.zeros((rows, cols), dtype=int)
-            for i in range(rows):
-                for j in range(cols):
-                    arr[i, j] = read_int(f"Введите элемент [{i}][{j}]: ")
-            print("Массив успешно создан")
-            return arr
-        elif choice == "2":
-            arr = np.random.randint(RANDOM_MIN, RANDOM_MAX + 1, size=(rows, cols))
-            print("Массив успешно сгенерирован")
-            return arr
-        elif choice == "3":
-            return None
+            return create_manual_array(rows, cols)
+        if choice == "2":
+            return create_random_array(rows, cols)
+        return None
 
 def print_array(arr):
     if arr is None:
@@ -119,29 +135,33 @@ def functions_menu(arr):
             break
         actions[choice](arr)
 
-def main():
-    rows, cols = 3, 3
-    arr = None
+def main_menu(state: AppState) -> None:
     while True:
         print("\nМЕНЮ")
-        print(f"1. Ввод размера массива (текущий: {rows}x{cols})")
+        print(f"1. Ввод размера массива (текущий: {state.rows}x{state.cols})")
         print("2. Создание массива")
         print("3. Просмотр созданного массива")
         print("4. Выполнение функций")
         print("5. Выход")
         choice = read_choice("Выберите пункт меню: ", {"1", "2", "3", "4", "5"})
         if choice == "1":
-            rows, cols = input_size()
-            arr = None
+            state.rows, state.cols = read_size()
+            state.array = None
         elif choice == "2":
-            new_arr = create_array(rows, cols)
-            if new_arr is not None: arr = new_arr
-        elif choice == "3": print_array(arr)
-        elif choice == "4": functions_menu(arr)
+            new_array = create_array_menu(state.rows, state.cols)
+            if new_array is not None:
+                state.array = new_array
+        elif choice == "3":
+            print_array(state.array)
+        elif choice == "4":
+            functions_menu(state.array)
         elif choice == "5":
             print("Завершение работы")
             break
-        else: print("Неверный ввод")
+
+def main() -> None:
+    main_menu(AppState())
+
 
 if __name__ == "__main__":
     main()
