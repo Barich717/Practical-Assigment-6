@@ -54,61 +54,70 @@ def create_array(rows, cols):
         elif choice == "3":
             return None
 
-def view_array(arr):
+def print_array(arr):
     if arr is None:
         print("\nМассив еще не создан")
     else:
         print("\nТекущий массив:")
         print(arr)
 
-def func_1(arr):
-    res = arr.copy()
-    res[res < REPLACE_THRESHOLD] = REPLACE_VALUE
+def replace_less_than(arr):
+    result = arr.copy()
+    result[result < REPLACE_THRESHOLD] = REPLACE_VALUE
     print(f"\nРезультат (элементы < {REPLACE_THRESHOLD} заменены на {REPLACE_VALUE}):")
-    print(res)
+    print(result)
 
-def func_3(arr):
+def print_negative_indices(arr):
     indices = np.argwhere(arr < 0)
     print("\nИндексы отрицательных элементов:")
-    if len(indices) == 0:
+    if indices.size == 0:
         print("Отрицательных элементов нет.")
     else:
-        for idx in indices:
-            print(f"[{idx[0]}][{idx[1]}]")
+        for i, j in indices:
+            print(f"[{i}][{j}]")
 
-def func_6(arr):
+def print_row_col_sums(arr):
     print("\nСуммы по строкам:", arr.sum(axis=1))
     print("Суммы по столбцам:", arr.sum(axis=0))
 
-def func_7(arr):
+def print_diagonals(arr):
     print("\nГлавная диагональ:", np.diag(arr))
     print("Побочная диагональ:", np.diag(np.fliplr(arr)))
 
-def func_21(arr):
+def print_max_sum_column(arr):
     col_sums = arr.sum(axis=0)
-    max_col_idx = np.argmax(col_sums)
-    print(f"\nСтолбец с наибольшей суммой: индекс {max_col_idx} (сумма = {col_sums[max_col_idx]})")
+    max_col_idx = int(np.argmax(col_sums))
+    print(
+        f"\nСтолбец с наибольшей суммой: индекс {max_col_idx} "
+        f"(сумма = {col_sums[max_col_idx]})"
+    )
 
 def functions_menu(arr):
     if arr is None:
         print("\nСначала создайте массив")
         return
+
+    actions = {
+        "а": replace_less_than,
+        "б": print_negative_indices,
+        "в": print_row_col_sums,
+        "г": print_diagonals,
+        "д": print_max_sum_column,
+    }
+
     while True:
         print("\nФункции")
-        print("а) Заменить элементы меньше 10 числом 42 (Функция 1)")
-        print("б) Напечатать индексы отрицательных элементов (Функция 3)")
-        print("в) Вычислить сумму элементов каждого столбца и строки (Функция 6)")
-        print("г) Напечатать главную и побочную диагонали (Функция 7)")
-        print("д) Найти столбец с наибольшей суммой элементов (Функция 21)")
+        print("а) Заменить элементы меньше 10 числом 42")
+        print("б) Напечатать индексы отрицательных элементов")
+        print("в) Вычислить сумму элементов каждого столбца и строки")
+        print("г) Напечатать главную и побочную диагонали")
+        print("д) Найти столбец с наибольшей суммой элементов")
         print("е) Назад")
-        choice = read_choice("Выберите пункт меню: ", {"а", "б", "в", "г", "д", "е"})
-        if choice == "а": func_1(arr)
-        elif choice == "б": func_3(arr)
-        elif choice == "в": func_6(arr)
-        elif choice == "г": func_7(arr)
-        elif choice == "д": func_21(arr)
-        elif choice == "е": break
-        else: print("Такого нету")
+
+        choice = read_choice("Выберите пункт: ", {"а", "б", "в", "г", "д", "е"})
+        if choice == "е":
+            break
+        actions[choice](arr)
 
 def main():
     rows, cols = 3, 3
@@ -127,7 +136,7 @@ def main():
         elif choice == "2":
             new_arr = create_array(rows, cols)
             if new_arr is not None: arr = new_arr
-        elif choice == "3": view_array(arr)
+        elif choice == "3": print_array(arr)
         elif choice == "4": functions_menu(arr)
         elif choice == "5":
             print("Завершение работы")
