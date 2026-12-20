@@ -78,10 +78,9 @@ def print_array(arr):
         print(arr)
 
 def replace_less_than(arr):
-    result = arr.copy()
-    result[result < REPLACE_THRESHOLD] = REPLACE_VALUE
-    print(f"\nРезультат (элементы < {REPLACE_THRESHOLD} заменены на {REPLACE_VALUE}):")
-    print(result)
+    arr[arr < REPLACE_THRESHOLD] = REPLACE_VALUE
+    print(f"\nЭлементы < {REPLACE_THRESHOLD} заменены на {REPLACE_VALUE}:")
+    print(arr)
 
 def print_negative_indices(arr):
     indices = np.argwhere(arr < 0)
